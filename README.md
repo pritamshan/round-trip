@@ -119,3 +119,10 @@ Why not just ask a chatbot? Here's the question I test with:
 | Weak answer | You notice and ask again | It gets sent back and rewritten |
 | What you can see | Final text | Notes, steps, review and verdict |
 | Cost | One quick request | 3 to 6 requests, 1 search, a longer wait |
+
+## Where it falls short
+
+- One search per report, working from short excerpts of the top three results. The reviewer can't ask for more research.
+- Claims aren't checked against the full source pages, so verify anything important.
+- A third draft doesn't get reviewed, and it's labelled that way.
+- It runs locally. No login, no hosting.
