@@ -386,3 +386,137 @@ a {
 .is-arrived .event {
   animation: arrive 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+.tone-pending.is-new .event {
+  animation:
+    arrive 0.25s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both,
+    working 1.2s ease-in-out 0.65s infinite alternate;
+}
+
+@keyframes draw-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes draw-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes draw-left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    clip-path: inset(-6px 50% -6px 50%);
+  }
+  to {
+    clip-path: inset(-6px -6px -6px -6px);
+  }
+}
+
+@keyframes working {
+  from {
+    background: #fff;
+  }
+  to {
+    background: #dde3fa;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane-row .drop,
+  .lane-row .across,
+  .lane-row .across.to-right,
+  .lane-row .across.to-left,
+  .lane-row .tip,
+  .lane-row .event,
+  .lane-row.tone-pending.is-new .event {
+    animation: none;
+  }
+}
+
+@media (min-width: 641px) {
+  [class*="st-key-sheet-"],
+  [class*="st-key-log-"],
+  [class*="st-key-notes-"],
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-sheet-"]),
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-log-"]),
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-notes-"]) {
+    flex-basis: clamp(14rem, calc(100vh - 25.5rem), 60rem) !important;
+    height: clamp(14rem, calc(100vh - 25.5rem), 60rem) !important;
+  }
+
+  .st-key-pane {
+    min-height: calc(100vh - 12rem);
+  }
+}
+
+@media (max-width: 640px) {
+  [class*="st-key-sheet-"],
+  [class*="st-key-log-"],
+  [class*="st-key-notes-"],
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-sheet-"]),
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-log-"]),
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-notes-"]) {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] {
+    padding: 2.5rem 1rem 1.5rem;
+  }
+
+  .st-key-pane {
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    padding: 1rem 0 0;
+  }
+
+  .lane-heads {
+    padding-left: 1rem;
+  }
+
+  .lane-head strong {
+    font-size: 0.75rem;
+  }
+
+  .lane-head span {
+    display: none;
+  }
+
+  .lane-lines,
+  .lane-track {
+    left: 1rem;
+  }
+
+  .lane-number {
+    font-size: 0.6875rem;
+  }
+
+  .event {
+    font-size: 0.6875rem;
+    height: 30px;
+    top: 4px;
+  }
+
+  .drop {
+    height: 24px;
+    top: -4px;
+  }
+}
