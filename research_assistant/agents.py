@@ -66,3 +66,40 @@ def _without_research(reason: str) -> dict:
         "unsourced": True,
         "warnings": [f"Continuing without web research. {reason}"],
     }
+
+
+def format_results(results: list[SearchResult]) -> str:
+    return "\n\n---\n\n".join(
+        f"**{item.title}**\n\nSource: {item.url}\n\n{_snippet(item.content)}"
+        for item in results
+    )
+
+
+def _snippet(content: str) -> str:
+    if len(content) <= SNIPPET_CHARS:
+        return content
+    return content[:SNIPPET_CHARS] + "..."
+
+
+def write(state: WorkflowState, llm: LLM) -> dict:
+    request = prompts.WRITER_REQUEST.format(
+        topic=state["topic"], research="\n\n".join(state["findings"])
+    )
+    if state["draft"]:
+        request += prompts.REVISION_REQUEST.format(
+            draft=state["draft"], feedback=state["feedback"]
+        )
+    warnings = []
+    try:
+        draft = llm(prompts.WRITER_SYSTEM, request).strip()
+    except TruncatedError as error:
+        draft = error.text.strip()
+        warnings.append(f"This draft may be cut off. {error}")
+    if not draft:
+        raise ServiceError("The writer produced an empty draft.")
+    return {
+        "draft": draft,
+        "drafts_written": state["drafts_written"] + 1,
+        "verdict": "",
+        "warnings": warnings,
+    }
