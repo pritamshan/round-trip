@@ -262,3 +262,127 @@ a {
   position: absolute;
   top: 13px;
 }
+
+.drop,
+.across,
+.tip {
+  --line: var(--handoff);
+  position: absolute;
+}
+
+.drop {
+  border-left: 2px solid var(--line);
+  height: 27px;
+  margin-left: -1px;
+  top: -7px;
+}
+
+.across {
+  border-top: 2px solid var(--line);
+  top: 18px;
+}
+
+.tip {
+  background: var(--line);
+  height: 8px;
+  top: 15px;
+  width: 8px;
+}
+
+.tip.right {
+  margin-left: -8px;
+}
+
+.is-return .drop,
+.is-return .across,
+.is-return .tip {
+  --line: var(--returned);
+}
+
+.event {
+  background: #fff;
+  border: 1px solid var(--ink);
+  box-sizing: border-box;
+  display: flex;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  align-items: center;
+  height: 24px;
+  justify-content: center;
+  line-height: 1.05;
+  overflow: hidden;
+  padding: 0 3px;
+  position: absolute;
+  text-align: center;
+  top: 7px;
+  transform: translateX(-50%);
+  width: 23%;
+}
+
+.tone-draft .event {
+  background: var(--ink);
+  color: #fff;
+}
+
+.tone-returned .event {
+  background: var(--returned);
+  border-color: var(--returned);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tone-approved .event {
+  background: var(--approved);
+  border-color: var(--approved);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tone-caution .event {
+  border: 2px solid var(--caution);
+  color: var(--caution);
+  font-weight: 700;
+}
+
+.has-warning .event {
+  outline: 2px solid var(--caution);
+  outline-offset: 2px;
+}
+
+.tone-pending .event {
+  border: 2px dashed var(--handoff);
+  color: var(--handoff);
+  font-weight: 700;
+}
+
+.tone-pending .drop {
+  border-left-style: dashed;
+}
+
+.tone-pending .across {
+  border-top-style: dashed;
+}
+
+.is-new .drop {
+  animation: draw-down 0.18s ease-in both;
+}
+
+.is-new .across.to-right {
+  animation: draw-right 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.is-new .across.to-left {
+  animation: draw-left 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.is-new .tip {
+  animation: appear 0.1s linear 0.36s both;
+}
+
+.is-new .event {
+  animation: arrive 0.25s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.is-arrived .event {
+  animation: arrive 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
