@@ -103,3 +103,41 @@ def write(state: WorkflowState, llm: LLM) -> dict:
         "verdict": "",
         "warnings": warnings,
     }
+
+
+def critique(state: WorkflowState, llm: LLM) -> dict:
+    if state["drafts_written"] >= MAX_DRAFTS:
+        return {
+            "verdict": "unreviewed",
+            "feedback": "This is the last allowed draft, so it was not reviewed.",
+        }
+    if len(state["draft"]) < MIN_DRAFT_CHARS:
+        return {
+            "verdict": "revise",
+            "feedback": "1. The draft is far too short. Write the complete report.",
+        }
+    request = prompts.CRITIC_REQUEST.format(
+        topic=state["topic"], draft=state["draft"]
+    )
+    review = llm(prompts.CRITIC_SYSTEM, request)
+    verdict = parse_verdict(review)
+    if verdict is None:
+        return {
+            "verdict": "revise",
+            "feedback": review,
+            "warnings": [
+                "The reviewer gave no readable verdict, so the draft was not approved."
+            ],
+        }
+    return {"verdict": verdict, "feedback": review}
+
+
+def parse_verdict(review: str) -> str | None:
+    found = set()
+    for line in review.splitlines():
+        cleaned = line.replace("*", "").strip().strip("#_`>[] ")
+        match = VERDICT_PATTERN.fullmatch(cleaned)
+        if match:
+            word = match.group(1).lower()
+            found.add("approved" if word.startswith("approve") else "revise")
+    return found.pop() if len(found) == 1 else None
