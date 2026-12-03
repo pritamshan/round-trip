@@ -1,0 +1,128 @@
+:root {
+  --ink: #15181c;
+  --muted: #565d68;
+  --rule: #c9cdd3;
+  --handoff: #2442c7;
+  --returned: #c0261c;
+  --approved: #14704a;
+  --caution: #8a5a00;
+}
+
+::selection {
+  background: #cfd7f7;
+  color: var(--ink);
+}
+
+input,
+textarea {
+  caret-color: var(--handoff);
+}
+
+a {
+  text-underline-offset: 0.15em;
+}
+
+* {
+  scrollbar-color: var(--rule) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--handoff);
+  outline-offset: 2px;
+}
+
+[data-testid="stHeader"] {
+  background: transparent;
+  height: 2rem;
+  min-height: 2rem;
+}
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 100rem;
+  padding: 2rem 2.5rem 1.5rem;
+}
+
+.st-key-bar {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 1rem;
+}
+
+.st-key-bar h1 {
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+  line-height: 2.5rem;
+  padding: 0 1.5rem 0 0;
+  white-space: nowrap;
+}
+
+.st-key-meta {
+  margin: -0.25rem 0 -0.5rem;
+}
+
+.st-key-meta [data-testid="stCaptionContainer"] {
+  opacity: 1;
+}
+
+.st-key-meta p {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-key-pane {
+  border-left: 1px solid var(--rule);
+  padding-left: 2rem;
+}
+
+.st-key-pane h2 {
+  font-size: 1.25rem;
+}
+
+.st-key-pane h3 {
+  font-size: 1rem;
+  padding-bottom: 0;
+}
+
+.st-key-reviews h3 {
+  font-size: 1rem;
+}
+
+.st-key-pane,
+.st-key-pane [data-testid="stVerticalBlock"] {
+  gap: 0.625rem;
+}
+
+[data-testid="stLayoutWrapper"]:has(> .st-key-verdict-text) {
+  flex: 1 1 18rem !important;
+  min-width: 0;
+  width: auto;
+}
+
+.st-key-verdict h2 {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  padding: 0;
+}
+
+.st-key-verdict [data-testid="stHeading"] {
+  margin-bottom: 0.5rem;
+}
+
+.st-key-verdict [data-testid="stAlertContainer"] {
+  background: transparent;
+  padding: 0;
+}
+
+.st-key-stats {
+  border-bottom: 1px solid var(--rule);
+  column-gap: 1.25rem;
+  padding-bottom: 0.5rem;
+  row-gap: 0.25rem;
+}
+
+.st-key-stats [data-testid="stMetric"] > div {
+  align-items: baseline;
+  display: flex;
+  flex-direction: row;
+  gap: 0.375rem;
+}
