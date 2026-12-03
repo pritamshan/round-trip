@@ -83,3 +83,23 @@ The same run in the terminal:
 **A custom live UI.** The four-lane diagram is my own HTML and CSS generated from Python, animated, mobile-aware and respectful of reduced-motion settings. No custom JavaScript.
 
 **Tests.** 88 of them, covering routing, verdict parsing, failure paths, the UI and a full end-to-end run, with network access blocked.
+
+## Tech stack
+
+| Area | What I used |
+|---|---|
+| **Language** | Python 3.12 |
+| **Agent orchestration** | LangGraph 1.2 `StateGraph`: four nodes, conditional edges, a revision loop, a step limit and streamed state updates |
+| **Shared state** | `TypedDict` and `Literal` types, with `operator.add` reducers that accumulate notes and warnings |
+| **LLM framework** | LangChain: `ChatOpenAI` from `langchain-openai`, `TavilySearch` from `langchain-tavily`, tool errors from `langchain-core` |
+| **LLM** | NVIDIA Nemotron 3 Ultra (free tier) by default; any OpenRouter `:free` model can replace it |
+| **LLM API** | OpenRouter's OpenAI-compatible chat completions API, with the `openai` SDK for typed errors |
+| **Retrieval (RAG-style)** | Live web search through the Tavily API; excerpts are summarised into cited notes that ground the writer's prompt |
+| **Prompt engineering** | Separate role prompts, a fixed report outline, revision prompts, a strict verdict format and instructions to ignore commands found in source text |
+| **Reliability** | Timeouts, retries, truncation detection, fallbacks when search or summarising fails, and a thread pool to bound search time |
+| **Security** | Keys kept in `.env`, redacted from error details, HTML escaping, a free-model-only guard and a `localhost`-only server |
+| **Configuration** | `python-dotenv`, environment variables, `.streamlit/config.toml` |
+| **Frontend** | Streamlit 1.67: forms, tabs, popovers, metrics, session state, live redraws and file download |
+| **Styling** | Custom theme, hand-written CSS with animations, reduced-motion and mobile rules, generated HTML, self-hosted Libre Franklin, SVG favicon |
+| **Testing** | pytest 9, Streamlit `AppTest`, fake model and search services, mocked HTTP transport with `httpx2`, network blocked |
+| **Tooling** | `uv` with a lockfile, Mermaid graph export through mermaid.ink |
