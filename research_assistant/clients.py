@@ -90,3 +90,45 @@ def build_llm(settings: Settings, http_client=None) -> LLM:
         return text
 
     return complete
+
+
+def build_search(settings: Settings) -> Search:
+    tool = TavilySearch(
+        tavily_api_key=settings.tavily_api_key,
+        max_results=SEARCH_RESULTS,
+        topic="general",
+        search_depth="basic",
+        include_answer=False,
+        include_raw_content=False,
+        handle_tool_error=False,
+    )
+
+    def search(query: str) -> list[SearchResult]:
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            request = {"query": query[:MAX_QUERY_CHARS]}
+            response = pool.submit(tool.invoke, request).result(
+                timeout=SEARCH_TIMEOUT_SECONDS
+            )
+            if "error" in response:
+                raise response["error"]
+        except ToolException:
+            return []
+        except Exception as error:
+            detail = redact(str(error), settings.tavily_api_key)
+            raise ServiceError(
+                f"Tavily search failed ({type(error).__name__}): {detail}"
+            ) from error
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        return [
+            SearchResult(
+                title=item.get("title") or "Untitled",
+                url=item.get("url") or "",
+                content=item.get("content") or "",
+            )
+            for item in response.get("results", [])
+            if item.get("content")
+        ]
+
+    return search
