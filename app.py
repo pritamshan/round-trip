@@ -156,3 +156,74 @@ def render_idle(slot) -> None:
             f"The loop repeats until a draft is approved or {MAX_DRAFTS} drafts "
             "are written. The critiquer reviews against five quality criteria."
         )
+
+
+def render_live(slot, steps: list, working: str, max_steps: int) -> None:
+    draft, drafts, findings = "", 0, ""
+    for node, update in steps:
+        if node == "writer":
+            draft, drafts = update["draft"], update["drafts_written"]
+        elif node == "researcher" and not update.get("unsourced"):
+            findings = update["findings"][-1]
+    if draft:
+        showing = f" Showing draft {drafts}."
+    elif findings:
+        showing = " Showing the research notes."
+    else:
+        showing = ""
+    with slot.container():
+        st.info(
+            f"**{working.capitalize()}** is working. "
+            f"{len(steps)} of at most {max_steps} steps done.{showing}",
+            icon="spinner",
+        )
+        latest, log = st.tabs(["Latest", "Step log"])
+        with latest:
+            with scroll_area("sheet"):
+                if draft:
+                    st.markdown(draft)
+                elif findings:
+                    st.markdown(findings)
+                else:
+                    st.caption("The first material appears here.")
+        with log:
+            render_log(steps)
+
+
+def headline(state: dict) -> tuple[str, str]:
+    if not state["draft"]:
+        return "No report", "red"
+    draft = f"Draft {state['drafts_written']}"
+    if state["outcome"] != "approved":
+        return f"{draft}: not approved", "orange"
+    if state["unsourced"]:
+        return f"{draft}: approved, no sources", "orange"
+    return f"{draft}: approved", "green"
+
+
+def download_report(topic: str, draft: str) -> None:
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", topic).strip("_")[:80] or "topic"
+    st.download_button(
+        "Download report",
+        data=draft,
+        file_name=f"research_report_{slug}.txt",
+        mime="text/plain",
+        icon=":material/download:",
+        on_click="ignore",
+    )
+
+
+def render_verdict_sentence(state: dict) -> None:
+    if not state["draft"]:
+        st.error("No report was generated.")
+    elif state["outcome"] == "approved" and state["unsourced"]:
+        st.warning("The reviewer approved the writing, but check every claim.")
+    elif state["outcome"] == "approved":
+        st.success("Research complete. The reviewer approved this report.")
+    elif state["outcome"] == "limit_reached":
+        st.warning(
+            f"Research finished at the limit of {MAX_DRAFTS} drafts. "
+            "This report was not approved."
+        )
+    else:
+        st.warning("The run did not finish. This is the latest unapproved draft.")
