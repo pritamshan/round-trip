@@ -227,3 +227,88 @@ def render_verdict_sentence(state: dict) -> None:
         )
     else:
         st.warning("The run did not finish. This is the latest unapproved draft.")
+
+
+def render_outcome(topic: str, result: workflow.RunResult) -> None:
+    state = result.state
+    if result.error:
+        st.error(result.error, icon=":material/error:")
+        if result.details:
+            with st.expander("Technical details"):
+                st.code(
+                    clients.redact(
+                        result.details,
+                        settings.openrouter_api_key,
+                        settings.tavily_api_key,
+                    ),
+                    language="text",
+                )
+    title, colour = headline(state)
+    with st.container(key="verdict"):
+        with st.container(horizontal=True, vertical_alignment="top"):
+            with st.container(key="verdict-text"):
+                st.header(f":{colour}[{title}]", anchor=False)
+                render_verdict_sentence(state)
+            if state["draft"]:
+                download_report(topic, state["draft"])
+    if not state["draft"]:
+        return
+    if state["unsourced"]:
+        st.warning(
+            "No web research was retrieved. This report is not backed by sources.",
+            icon=":material/warning:",
+        )
+    for warning in state["warnings"]:
+        st.warning(warning)
+
+
+def render_findings(state: dict) -> None:
+    with scroll_area("notes"):
+        if state["unsourced"] or not state["findings"]:
+            st.caption("No web research was retrieved.")
+            return
+        for number, finding in enumerate(state["findings"], 1):
+            st.markdown(f"**Finding {number}**")
+            st.markdown(finding)
+
+
+def render_report(slot, topic: str, result: workflow.RunResult) -> None:
+    state = result.state
+    draft = state["draft"]
+    with slot.container():
+        render_outcome(topic, result)
+        if not draft:
+            st.caption(f"Topic: {topic}")
+            log, notes = st.tabs(["Step log", "Research notes"])
+            with log:
+                render_log(result.steps)
+            with notes:
+                render_findings(state)
+            with st.expander("Final workflow state"):
+                st.json(dict(state))
+            return
+
+        with st.container(horizontal=True, key="stats"):
+            st.metric("Drafts written", state["drafts_written"], width="content")
+            st.metric(
+                "Research entries",
+                0 if state["unsourced"] else len(state["findings"]),
+                width="content",
+            )
+            st.metric("Words", f"{len(draft.split()):,}", width="content")
+            st.metric("Characters", f"{len(draft):,}", width="content")
+            st.caption(f"Topic: {topic}")
+
+        report, log, notes = st.tabs(["Report", "Step log", "Research notes"])
+        with report:
+            with scroll_area("sheet"):
+                st.markdown(draft)
+        with log:
+            render_log(result.steps)
+        with notes:
+            render_findings(state)
+
+
+st.set_page_config(
+    page_title="Round Trip", page_icon=str(FAVICON), layout="wide"
+)
