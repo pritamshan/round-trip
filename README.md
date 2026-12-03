@@ -126,3 +126,23 @@ Why not just ask a chatbot? Here's the question I test with:
 - Claims aren't checked against the full source pages, so verify anything important.
 - A third draft doesn't get reviewed, and it's labelled that way.
 - It runs locally. No login, no hosting.
+
+## Run it
+
+You'll need [uv](https://docs.astral.sh/uv/), an [OpenRouter](https://openrouter.ai/) key and a [Tavily](https://tavily.com/) key.
+
+```bash
+uv sync
+cp .env.example .env
+uv run streamlit run app.py
+```
+
+Put your keys in `.env` and open http://localhost:8501.
+
+| Variable | What it's for |
+|---|---|
+| `OPENROUTER_API_KEY` | The language model |
+| `TAVILY_API_KEY` | Web search |
+| `OPENROUTER_MODEL` | Optional. Any model ID ending in `:free` |
+
+`uv run pytest` runs the tests. Your topic goes to Tavily and OpenRouter, so keep anything sensitive out.
