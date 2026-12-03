@@ -103,3 +103,19 @@ The same run in the terminal:
 | **Styling** | Custom theme, hand-written CSS with animations, reduced-motion and mobile rules, generated HTML, self-hosted Libre Franklin, SVG favicon |
 | **Testing** | pytest 9, Streamlit `AppTest`, fake model and search services, mocked HTTP transport with `httpx2`, network blocked |
 | **Tooling** | `uv` with a lockfile, Mermaid graph export through mermaid.ink |
+
+## Model comparison
+
+Why not just ask a chatbot? Here's the question I test with:
+
+> **Explain how the attention mechanism in a Transformer-based Large Language Model works. How do Query, Key and Value vectors interact to determine which tokens receive attention, and how does this process help the model understand context?**
+
+"Conventional" here means a lower-capability model answering directly, with no tools and no second pass.
+
+| | Conventional model | Round Trip |
+|---|---|---|
+| Facts come from | Whatever the model remembers | A fresh web search with source links |
+| Quality check | None | A separate reviewer with five criteria |
+| Weak answer | You notice and ask again | It gets sent back and rewritten |
+| What you can see | Final text | Notes, steps, review and verdict |
+| Cost | One quick request | 3 to 6 requests, 1 search, a longer wait |
