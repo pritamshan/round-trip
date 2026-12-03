@@ -107,3 +107,57 @@ def _row(number: int, row: dict, previous: str | None) -> str:
         f'<span class="event" style="left:{_center(node)}%">{escape(row["label"])}'
         "</span></span></li>"
     )
+
+
+def render(steps, pending: str | None = None, example: bool = False) -> str:
+    rows = events(EXAMPLE_STEPS if example else steps)
+    if pending:
+        rows.append(
+            {
+                "node": pending,
+                "label": "Working",
+                "tone": "pending",
+                "returning": bool(steps)
+                and steps[-1][0] != "writer"
+                and _is_returning(steps),
+                "warned": False,
+            }
+        )
+    items = []
+    previous = None
+    for number, row in enumerate(rows, 1):
+        row["motion"] = ""
+        if not example and number == len(rows):
+            row["motion"] = "is-new"
+        elif pending and number == len(rows) - 1:
+            row["motion"] = "is-arrived"
+        items.append(_row(number, row, previous))
+        previous = row["node"]
+    heads = "".join(
+        f'<div class="lane-head{" is-active" if agent == pending else ""}">'
+        f"<strong>{agent.capitalize()}</strong><span>{escape(ROLES[agent])}</span></div>"
+        for agent in AGENTS
+    )
+    lines = "".join(
+        f'<i class="lifeline" style="left:{_center(agent)}%"></i>' for agent in AGENTS
+    )
+    caption = (
+        '<p class="lanes-caption">Example route, not a real run. '
+        "Your run draws its own.</p>"
+        if example
+        else ""
+    )
+    return (
+        f'<div class="lanes{" is-example" if example else ""}">{caption}'
+        f'<div class="lane-heads">{heads}</div>'
+        f'<div class="lane-body" style="height:{max(len(rows), 1) * ROW_HEIGHT}px">'
+        f'<div class="lane-lines" aria-hidden="true">{lines}</div>'
+        f'<ol aria-label="Handoffs between agents">{"".join(items)}</ol></div></div>'
+    )
+
+
+def _is_returning(steps) -> bool:
+    for node, update in reversed(steps):
+        if node == "critiquer":
+            return update["verdict"] == "revise"
+    return False
