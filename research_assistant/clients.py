@@ -44,3 +44,49 @@ def redact(text: str, *secrets: str) -> str:
         if secret:
             text = text.replace(secret, "[redacted]")
     return text
+
+
+def build_llm(settings: Settings, http_client=None) -> LLM:
+    model = ChatOpenAI(
+        model=settings.model,
+        api_key=settings.openrouter_api_key,
+        base_url=OPENROUTER_BASE_URL,
+        temperature=TEMPERATURE,
+        extra_body={"max_tokens": MAX_TOKENS},
+        timeout=LLM_TIMEOUT_SECONDS,
+        max_retries=2,
+        use_responses_api=False,
+        http_client=http_client,
+    )
+
+    def complete(system: str, user: str) -> str:
+        try:
+            response = model.invoke([("system", system), ("human", user)])
+        except openai.AuthenticationError as error:
+            raise ServiceError(
+                "OpenRouter rejected the API key. Check OPENROUTER_API_KEY."
+            ) from error
+        except openai.RateLimitError as error:
+            raise ServiceError(
+                "OpenRouter rate limit reached. Free models allow a limited "
+                "number of requests per minute and per day. Wait, then retry."
+            ) from error
+        except Exception as error:
+            detail = redact(str(error), settings.openrouter_api_key)
+            raise ServiceError(f"OpenRouter request failed: {detail}") from error
+
+        text = str(response.text).strip()
+        if not text:
+            raise ServiceError(f"The model '{settings.model}' returned empty text.")
+        finish_reason = response.response_metadata.get("finish_reason")
+        if finish_reason == "length":
+            raise TruncatedError(
+                f"The model '{settings.model}' reached its length limit.", text
+            )
+        if finish_reason == "error":
+            raise ServiceError(
+                f"The model '{settings.model}' stopped before finishing."
+            )
+        return text
+
+    return complete
