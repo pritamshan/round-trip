@@ -33,3 +33,37 @@ This is the heart of it. I wired the agents as a LangGraph state machine, and th
 | **Researcher** | Searches the web and condenses the top results into cited notes |
 | **Writer** | Drafts from those notes, then revises using the reviewer's feedback |
 | **Critiquer** | Scores coverage, evidence, structure, clarity and actionability, then approves or sends it back |
+
+## See it in action
+
+Everything below is the same question: how attention works in a Transformer.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/orchestration.gif" alt="Handoffs between the four agents drawing themselves"><br><sub><b>Live handoffs.</b> The route draws itself as agents pass work along.</sub></td>
+    <td width="50%" valign="top"><img src="assets/send-back-loop.png" alt="Example route where a draft is sent back and rewritten"><br><sub><b>The send-back loop.</b> The app's example route: rejected, rewritten, approved.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/live-research.png" alt="Research notes with source links shown while the writer works"><br><sub><b>Research lands first.</b> Read the notes while the writer is still writing.</sub></td>
+    <td valign="top"><img src="assets/live-draft.png" alt="Draft shown while the critiquer reviews it"><br><sub><b>Then the draft.</b> You see it while the critiquer is judging it.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/report.gif" alt="Scrolling through the finished report"><br><sub><b>The report.</b> Structured, readable and downloadable.</sub></td>
+    <td valign="top"><img src="assets/research-notes.png" alt="Research notes tab with sources"><br><sub><b>The receipts.</b> The notes behind the report, with links.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="assets/step-log.png" alt="Step log listing what each agent did"><br><sub><b>Step log.</b> What each agent did, in order.</sub></td>
+    <td valign="top"><img src="assets/review.png" alt="Reviewer's note on the approved draft"><br><sub><b>Reviewer's verdict.</b></sub><br><br><img src="assets/settings.png" alt="Run settings with step limit, model and key status"><br><sub><b>Run settings.</b> Step limit, model, key check.</sub></td>
+  </tr>
+</table>
+
+The same run in the terminal:
+
+```text
+[1] SUPERVISOR next: researcher
+[2] RESEARCHER found: - For each token in the input sequence, the model computes three vectors...
+[3] SUPERVISOR next: writer
+[4] WRITER draft 1: 8440 characters
+[5] CRITIQUER verdict: approved
+[6] SUPERVISOR next: end | The report passed review
+```
