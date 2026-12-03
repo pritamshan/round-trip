@@ -77,3 +77,82 @@ def step_label(node: str, update: dict) -> str:
     if node == "critiquer":
         return VERDICT_BADGES[update["verdict"]]
     return ""
+
+
+def render_step(step: int, node: str, update: dict) -> None:
+    st.subheader(f"{step}. {node.capitalize()}", anchor=False)
+    label = step_label(node, update)
+    if label:
+        st.markdown(f":{STEP_COLOURS.get(label, 'blue')}[**{label}**]")
+
+    if node == "supervisor":
+        upcoming = update["next_step"]
+        name = "Finish" if upcoming == "end" else upcoming.capitalize()
+        st.markdown(f"**Next: {name}.** {update['task']}")
+    elif node == "researcher" and not update.get("unsourced"):
+        preview("research", update["findings"][-1], RESEARCH_PREVIEW, step)
+    elif node == "writer":
+        st.caption(f"{len(update['draft']):,} characters")
+        preview("draft", update["draft"], DRAFT_PREVIEW, step)
+    elif node == "critiquer":
+        preview("review", update["feedback"], REVIEW_PREVIEW, step)
+
+    for warning in update.get("warnings", []):
+        st.warning(warning)
+    st.divider()
+
+
+def render_log(steps: list) -> None:
+    with scroll_area("log"):
+        for number, (node, update) in enumerate(steps, 1):
+            render_step(number, node, update)
+
+
+def next_agent(node: str, update: dict) -> str | None:
+    if node == "supervisor":
+        return None if update["next_step"] == "end" else update["next_step"]
+    return "critiquer" if node == "writer" else "supervisor"
+
+
+def render_reviews(slot, steps: list) -> None:
+    reviews = []
+    draft = 0
+    for step, (node, update) in enumerate(steps, 1):
+        if node == "writer":
+            draft = update["drafts_written"]
+        elif node == "critiquer":
+            reviews.append((step, draft, update))
+    if not reviews:
+        slot.empty()
+        return
+    outcomes = {
+        "approved": ("green", "approved"),
+        "revise": ("red", "sent back"),
+        "unreviewed": ("orange", "not reviewed"),
+    }
+    with slot.container():
+        st.subheader("Reviewer's notes", anchor=False)
+        for step, number, update in reviews:
+            colour, outcome = outcomes[update["verdict"]]
+            st.markdown(f":{colour}[**Draft {number} {outcome}**] at step {step}")
+            note = re.sub(
+                r"^\W*verdict\s*:.*$",
+                "",
+                update["feedback"],
+                flags=re.MULTILINE | re.IGNORECASE,
+            )
+            if note.strip():
+                st.text(excerpt(note, NOTE_PREVIEW))
+
+
+def render_idle(slot) -> None:
+    with slot.container():
+        st.header("Your report appears here", anchor=False)
+        st.markdown(
+            "Enter a topic and four agents will research it, write a report, "
+            "review it and revise it."
+        )
+        st.markdown(
+            f"The loop repeats until a draft is approved or {MAX_DRAFTS} drafts "
+            "are written. The critiquer reviews against five quality criteria."
+        )
