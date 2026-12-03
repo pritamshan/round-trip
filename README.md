@@ -67,3 +67,19 @@ The same run in the terminal:
 [5] CRITIQUER verdict: approved
 [6] SUPERVISOR next: end | The report passed review
 ```
+
+## What I built into it
+
+**Agent orchestration.** A `StateGraph` with conditional routing, a revision loop and a typed shared state. Notes and warnings accumulate through reducers, and a step limit stops runaway loops.
+
+**Control flow you can trust.** The reviewer has to answer `VERDICT: APPROVE` or `VERDICT: REVISE`. Anything unclear counts as not approved, so "I cannot approve this" never slips through as a yes.
+
+**Failure handling.** Search down? It carries on and labels the report as unsourced. Summary fails? It falls back to raw excerpts. Output cut off? You get a warning. API rejects the key or rate limits you? You get a readable message, not a stack trace dumped on screen.
+
+**Swappable services.** The model and the search tool are plain functions passed into the graph. That's why the whole workflow can be tested with fakes.
+
+**Safety basics.** API keys are redacted from error details, HTML is escaped, prompts tell the model to ignore instructions hidden in web text, and only free models are allowed.
+
+**A custom live UI.** The four-lane diagram is my own HTML and CSS generated from Python, animated, mobile-aware and respectful of reduced-motion settings. No custom JavaScript.
+
+**Tests.** 88 of them, covering routing, verdict parsing, failure paths, the UI and a full end-to-end run, with network access blocked.
