@@ -312,3 +312,82 @@ def render_report(slot, topic: str, result: workflow.RunResult) -> None:
 st.set_page_config(
     page_title="Round Trip", page_icon=str(FAVICON), layout="wide"
 )
+st.html(STYLES)
+
+prompt_for_search_key()
+try:
+    settings = load_settings()
+except ConfigError as problem:
+    st.title("Round Trip", anchor=False)
+    st.error(str(problem))
+    st.stop()
+
+with st.container(key="bar", horizontal=True, vertical_alignment="bottom"):
+    st.title("Round Trip", anchor=False, width="content")
+    with st.form("research", border=False):
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            topic = st.text_input(
+                "Research topic",
+                placeholder="e.g. How attention works in Transformer models",
+                max_chars=MAX_TOPIC_CHARS,
+            ).strip()
+            start = st.form_submit_button("Start research", type="primary")
+    with st.popover("Run settings", width="content"):
+        max_steps = st.slider(
+            "Maximum workflow steps",
+            min_value=workflow.MIN_STEPS,
+            max_value=workflow.MAX_STEPS,
+            value=workflow.DEFAULT_STEPS,
+            help="Each agent turn is one step. A full three-draft run needs 12.",
+        )
+        st.caption(f"Model: {settings.model}")
+        st.success("API keys loaded.", icon=":material/key:")
+
+with st.container(key="meta"):
+    st.caption(f"{STACK} · {settings.model} · up to {max_steps} steps")
+message = st.empty()
+
+route_column, report_column = st.columns([57, 43], gap="medium")
+with route_column:
+    route = st.empty()
+    with st.container(key="reviews"):
+        reviews = st.empty()
+with report_column:
+    with st.container(key="pane"):
+        pane = st.empty()
+
+if start:
+    st.session_state.pop("run", None)
+    if not topic:
+        message.error("Enter a research topic.")
+    else:
+        steps: list = []
+
+        def show_progress() -> None:
+            working = next_agent(*steps[-1]) if steps else "supervisor"
+            route.html(lanes.render(steps, pending=working))
+            render_reviews(reviews, steps)
+            if working:
+                render_live(pane, steps, working, max_steps)
+
+        def show_step(step: int, node: str, update: dict) -> None:
+            steps.append((node, update))
+            show_progress()
+            time.sleep(STEP_PAUSE_SECONDS)
+
+        graph = workflow.build_graph(
+            clients.build_llm(settings), clients.build_search(settings)
+        )
+        show_progress()
+        result = workflow.run_research(graph, topic, max_steps, show_step)
+        st.session_state["run"] = (topic, result)
+
+if "run" in st.session_state:
+    saved_topic, saved = st.session_state["run"]
+    route.html(lanes.render(saved.steps))
+    render_reviews(reviews, saved.steps)
+    render_report(pane, saved_topic, saved)
+else:
+    route.html(lanes.render([], example=True))
+    reviews.empty()
+    render_idle(pane)
